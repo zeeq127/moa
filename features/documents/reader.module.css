@@ -34,6 +34,9 @@
 .documentNavigation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-3) var(--space-6); scrollbar-width: thin; scrollbar-color: var(--color-border-subtle) transparent; }
 .navigationHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-6) var(--space-6) 0; }
 .navigationLabel { flex-shrink: 0; white-space: nowrap; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); }
+.newGroupButton { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; min-height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-text-muted); font: inherit; font-size: var(--font-size-xs); white-space: nowrap; cursor: pointer; }
+.newGroupButton:hover, .newGroupButton:focus-visible { background: var(--color-surface-subtle); color: var(--color-text-primary); outline: none; }
+.emptyGroupNote { margin: var(--space-1) var(--space-3) var(--space-2) var(--space-6); color: var(--color-text-muted); font-size: var(--font-size-xs); }
 .sortControl { position: relative; display: flex; align-items: center; min-width: 0; margin-right: calc(-1 * var(--space-2)); }
 .sortControl select { appearance: none; max-width: 100%; min-height: 32px; padding: var(--space-1) var(--space-6) var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); text-overflow: ellipsis; cursor: pointer; }
 .sortControl select:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }

@@ -30,7 +30,7 @@ npm run add-user -- <email> <name> <pw> admin   # add an account directly (users
 
 - **Roles**: `member` sees only invited projects (the account's `projects` array), with live
   updates. `admin` sees everything. Admin-only APIs
-  (`/api/chat`·`trigger`·`add`·`remove`·`browse`·`order*`·`hide`·`projects/update`·`doc/update`·`share*`·`session*`·`users*`·`claude`)
+  (`/api/chat`·`trigger`·`add`·`remove`·`browse`·`order*`·`hide`·`projects/update`·`doc/update`·`doc/delete`·`groups`·`share*`·`session*`·`users*`·`claude`)
   are double-guarded: middleware path blocking + route guards (`guardAdmin` in `lib/api.mjs`).
   `/api/projects`·`/api/doc`·`/api/watch` filter by the member's `projects`.
   (Note: `public/` media is reachable by any logged-in member who guesses the path.)
@@ -235,6 +235,29 @@ curl -s -b /tmp/moa.jar -X POST http://localhost:5001/api/archive \
 ```
 
 Send `doc` or `group` with `archived` true or false.
+
+### Empty groups
+
+**New group** at the top of the sidebar's list (admins) makes a group before any page is in it; it shows with no
+pages ("Drag a page here") after the other groups. Drag a page onto it, or move one there from its menu, and it is
+an ordinary group from then on — it goes when its last page leaves. An empty group's menu has Delete group. Saved
+under `registry.emptyGroups[slug]` as names; a name a page has by now is dropped.
+
+```bash
+curl -s -b /tmp/moa.jar -X POST http://localhost:5001/api/groups \
+  -H 'Content-Type: application/json' -d '{"slug":"my-project","name":"Research"}'   # {"remove": true} deletes it
+```
+
+### Deleting pages
+
+An admin deletes a page from its menu (Delete, after a confirm). The `.mdx` is moved, not erased, to
+`.trash/<slug>/<doc>-<time>.mdx` under the content root (gitignored) — move it back into the project to restore it.
+Media in `public/` is left alone. Demo projects can't be changed this way.
+
+```bash
+curl -s -b /tmp/moa.jar -X POST http://localhost:5001/api/doc/delete \
+  -H 'Content-Type: application/json' -d '{"slug":"my-project","doc":"weekly-report"}'
+```
 
 ### Title and description
 

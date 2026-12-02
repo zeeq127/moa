@@ -12,7 +12,7 @@ export async function POST(req) {
   if (typeof slug !== 'string' || !Array.isArray(groups)) return j({ error: 'A slug and a groups array are required.' }, 400)
   const project = buildIndex().projects.find((p) => p.slug === slug)
   if (!project) return j({ error: 'Project not found: ' + slug }, 404)
-  const known = new Set(project.docs.map((d) => d.group).filter(Boolean))
+  const known = new Set([...project.docs.map((d) => d.group).filter(Boolean), ...(project.emptyGroups || [])])
   const loose = new Set(project.docs.filter((d) => !d.group).map((d) => d.slug))
   const seen = new Set()
   const items = []

@@ -3,7 +3,7 @@
 // rest of the file as it was (lib/content.mjs setDocMeta). '' as the group takes the page out of its group.
 // Admin only; demo projects cannot be edited.
 import fs from 'node:fs'
-import { buildIndex, docPath, parseDocMeta, setDocMeta } from '../../../../lib/content.mjs'
+import { buildIndex, docPath, parseDocMeta, setDocMeta, readRegistry, writeRegistry } from '../../../../lib/content.mjs'
 import { j, guardOwner } from '../../../../lib/api.mjs'
 
 const LIMIT = 200
@@ -42,6 +42,16 @@ export async function POST(req) {
   // Nothing new leaves the file, and its modification time, alone.
   if (next.src !== src) {
     try { fs.writeFileSync(file, next.src) } catch (e) { return j({ error: 'Could not save the page: ' + (e.code || e.message) }, 500) }
+  }
+  // A page moved into a group made empty (POST /api/groups) makes it an ordinary group: its name leaves that list, so
+  // the group goes when its last page leaves it, like any other.
+  if (changes.group && project.emptyGroups?.includes(changes.group)) {
+    const reg = readRegistry()
+    const names = (reg.emptyGroups?.[slug] || []).filter((name) => name !== changes.group)
+    if (names.length) reg.emptyGroups[slug] = names
+    else if (reg.emptyGroups) delete reg.emptyGroups[slug]
+    if (reg.emptyGroups && !Object.keys(reg.emptyGroups).length) delete reg.emptyGroups
+    writeRegistry(reg)
   }
   const meta = parseDocMeta(next.src)
   return j({ ok: true, doc: { slug: doc, title: meta.title || doc, group: meta.group || null } })

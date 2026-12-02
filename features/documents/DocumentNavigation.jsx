@@ -194,6 +194,10 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
   }, [project.archived, pendingArchive])
   const inArchivedGroup = (entry) => archivedGroups.has(entry.group || '')
   const docs = useMemo(() => allDocs.filter((entry) => !archivedDocs.has(entry.slug) && !archivedGroups.has(entry.group || '')), [allDocs, archivedDocs, archivedGroups])
+  // Groups an admin made before any page went into them (New group): listed with no pages, after the other groups.
+  const emptyGroups = useMemo(() => (project.emptyGroups || [])
+    .filter((name) => !archivedGroups.has(name) && !allDocs.some((entry) => entry.group === name))
+    .map((name) => ({ name, items: [] })), [project.emptyGroups, archivedGroups, allDocs])
   const savedList = useMemo(() => Array.isArray(savedOrder) ? savedOrder : [], [savedOrder])
   // The top of the list as it is being saved, after a group or a page was moved there; and the pages of each group
   // as an admin arranged them (`project.pageOrder`, as it will be once pending changes are saved).
@@ -206,9 +210,9 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
   // The top of the list: the groups, their pages sorted by the sort menu, and the pages outside any group, as an admin
   // arranged them. A moved group or page shows in its new place at once, while the change is being saved.
   const top = useMemo(() => {
-    const groups = groupPages(docs.filter((entry) => entry.group)).map((group) => ({ ...group, items: sortPages(group.items, sort, pageOrders[group.name]) }))
+    const groups = [...groupPages(docs.filter((entry) => entry.group)).map((group) => ({ ...group, items: sortPages(group.items, sort, pageOrders[group.name]) })), ...emptyGroups]
     return arrangeTop(groups, sortPages(docs.filter((entry) => !entry.group), sort), pendingOrder || savedList)
-  }, [docs, savedList, pendingOrder, pageOrders, sort])
+  }, [docs, emptyGroups, savedList, pendingOrder, pageOrders, sort])
   // In the Archived group: pages archived on their own (the name of their group beside them), then whole groups.
   const archivedPages = useMemo(() => sortPages(allDocs.filter((entry) => archivedDocs.has(entry.slug) && !archivedGroups.has(entry.group || '')), sort), [allDocs, archivedDocs, archivedGroups, sort])
   const archivedList = useMemo(() => {
@@ -384,7 +388,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
   // start, as far down as it takes — what stands below keeps following the order meta and the sort menu, so a group
   // written later still finds its place among the groups nobody arranged.
   const topSave = (next, pages) => {
-    const groups = groupPages(pages.filter((page) => page.group))
+    const groups = [...groupPages(pages.filter((page) => page.group)), ...emptyGroups.filter((group) => !pages.some((page) => page.group === group.name))]
     const loose = sortPages(pages.filter((page) => !page.group), sort)
     const key = (item) => item.group ? `group:${item.group.name}` : `page:${item.page.slug}`
     const wanted = next.map(key)
@@ -715,6 +719,43 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
     })
   }
 
+  // Deletes a page after a confirm: the server moves its .mdx into .trash/, out of the list. Deleting the open page
+  // goes to the project's page.
+  const deletePage = async (entry) => {
+    if (!window.confirm(`Delete “${entry.title}”?\n\nThe file moves to moa's .trash folder; move it back to restore it.`)) return
+    setOrderError('')
+    try {
+      const response = await fetch('/api/doc/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: project.slug, doc: entry.slug }) })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || data.error) throw new Error(data.error || 'Could not delete the page.')
+      if (entry.slug === doc?.slug) window.location.assign(`/p/${encodeURIComponent(project.slug)}`)
+      else await onReorder?.()
+    } catch (error) {
+      setOrderError(error.message || 'Could not delete the page. Please try again.')
+    }
+  }
+
+  // Makes an empty group (New group), or takes one away. A page dragged onto it, or moved there from its menu, goes
+  // in; the group then stays as long as it has a page, like any other.
+  const saveEmptyGroup = async (name, remove = false) => {
+    setOrderError('')
+    try {
+      const response = await fetch('/api/groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: project.slug, name, remove }) })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || data.error) throw new Error(data.error || 'Could not save the group.')
+      await onReorder?.()
+    } catch (error) {
+      setOrderError(error.message || 'Could not save the group. Please try again.')
+    }
+  }
+  const newGroup = () => {
+    const name = oneLine(window.prompt('New group name'))
+    if (!name) return
+    if (named.some((group) => group.name === name)) return setOrderError(`There is already a group named “${name}”.`)
+    if (archivedGroups.has(name)) return setOrderError(`“${name}” is an archived group. Unarchive it instead.`)
+    saveEmptyGroup(name)
+  }
+
   const endDrag = () => { setDragged(null); setDrop(null) }
   // The elements of the top of the list, in its order: the groups (data-group) and the pages outside any group
   // (data-loose). The item under the pointer is { element, index }.
@@ -1009,6 +1050,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
       </div>
       <div className={styles.navigationHead}>
         <span className={styles.navigationLabel}>Documents</span>
+        {editable && <button type="button" className={styles.newGroupButton} onClick={newGroup}><Icon name="folderPlus" size={14} /><span>New group</span></button>}
         {sortable && <div className={styles.sortControl}>
           <select aria-label="Sort pages in each group" value={sort} onChange={(event) => onSort?.(event.target.value)}>
             {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -1043,6 +1085,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
             </button>
             {!collapsed.has(group.name) && <div id={`${id}-group-${index}`} className={styles.groupItems}>
               {group.items.map((entry, at) => documentRow(entry, undefined, { slot: { group: group.name, at, last: at === group.items.length - 1 } }))}
+              {group.items.length === 0 && <p className={styles.emptyGroupNote}>Drag a page here</p>}
             </div>}
           </div>
         ))}
@@ -1115,10 +1158,17 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
             }}>
             <Icon name="pin" size={14} /><span>{pinnedSlugs.includes(menu.entry.slug) ? 'Unpin' : 'Pin to the top'}</span>
           </button>}
-          <button type="button" role="menuitem" className={styles.pageMenuItem}
+          {menu.kind === 'group' && emptyGroups.some((group) => group.name === menu.name) ? <button type="button" role="menuitem" className={styles.pageMenuItem}
+            onClick={() => { const { name } = menu; closeMenu(false); saveEmptyGroup(name, true) }}>
+            <Icon name="trash" size={14} /><span>Delete group</span>
+          </button> : <button type="button" role="menuitem" className={styles.pageMenuItem}
             onClick={() => { closeMenu(false); setArchived(archiveItem.target, !archiveItem.archived) }}>
             <Icon name="archive" size={14} /><span>{archiveItem.label}</span>
-          </button>
+          </button>}
+          {menu.kind === 'page' && editable && <button type="button" role="menuitem" className={styles.pageMenuItem}
+            onClick={() => { const { entry } = menu; closeMenu(true); deletePage(entry) }}>
+            <Icon name="trash" size={14} /><span>Delete</span>
+          </button>}
         </div>,
         navRef.current?.closest('[role="dialog"]') || document.body)}
       <div className={styles.navigationFooter}>

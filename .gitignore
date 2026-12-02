@@ -23,3 +23,6 @@ public/*
 artifacts/
 test-results/
 playwright-report/
+
+# Deleted pages (POST /api/doc/delete) — move one back into its project to restore it.
+.trash/
