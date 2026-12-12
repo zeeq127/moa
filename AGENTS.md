@@ -179,6 +179,8 @@ An admin moves a page by dragging it, with Alt+↑/↓ on its link, or from its 
   it becomes the group's last page, and a closed group opens to show it arrive. Alt+↑ on the first page of a group
   takes it into the group above, as its last page; Alt+↓ on the last page, into the group below, as its first. A
   page outside any group goes into the nearest group above or below it the same way.
+- **Into a group by name.** Move to group… in the menu lists the project's other groups (empty ones too); the
+  page picked goes to the end of that group.
 - **Into a new group.** Move to new group in the menu: the group's name is typed in a field above the page (Enter
   or leaving the field moves the page into it; Esc, no name, or the name of the group it is in leaves it there).
   The new group gets a place of its own: right below the group the page left (in that group's place, when the page
@@ -235,6 +237,17 @@ curl -s -b /tmp/moa.jar -X POST http://localhost:5001/api/archive \
 ```
 
 Send `doc` or `group` with `archived` true or false.
+
+### Renaming groups
+
+An admin renames a group from the menu of its heading (Rename group). Every page of the group gets the new name in
+its `group` literal, and the registry follows (group order, page order, archived groups, empty groups). A name some
+group already has is refused, and so is the whole rename when a page sets its group in code.
+
+```bash
+curl -s -b /tmp/moa.jar -X POST http://localhost:5001/api/groups \
+  -H 'Content-Type: application/json' -d '{"slug":"my-project","name":"Research","to":"Studies"}'
+```
 
 ### Empty groups
 

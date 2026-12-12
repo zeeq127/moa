@@ -748,6 +748,21 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
       setOrderError(error.message || 'Could not save the group. Please try again.')
     }
   }
+  // Renames a group: each of its pages gets the new name in its file, and the saved orders follow.
+  const renameGroup = async (name) => {
+    const to = oneLine(window.prompt('Rename group', name))
+    if (!to || to === name) return
+    setOrderError('')
+    try {
+      const response = await fetch('/api/groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: project.slug, name, to }) })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || data.error) throw new Error(data.error || 'Could not rename the group.')
+      if (collapsed.has(name) !== collapsed.has(to)) onToggle(to)
+      await onReorder?.()
+    } catch (error) {
+      setOrderError(error.message || 'Could not rename the group. Please try again.')
+    }
+  }
   const newGroup = () => {
     const name = oneLine(window.prompt('New group name'))
     if (!name) return
@@ -1117,6 +1132,16 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
       {menu && createPortal(
         <div ref={menuRef} className={styles.pageMenu} role="menu" aria-label={menu.kind === 'group' ? menu.name : menu.entry.title} onKeyDown={menuKeys}
           onClickCapture={(event) => { if (afterPress(event)) event.stopPropagation() }}>
+          {menu.picker ? named.filter((group) => group.name !== menu.entry.group).map((group) => <button key={group.name} type="button" role="menuitem" className={styles.pageMenuItem}
+            onClick={() => {
+              // The page goes to the end of the group picked. Its row in the Pinned group stays, with focus.
+              const { entry, index } = menu
+              const inPinned = index !== undefined
+              closeMenu(inPinned)
+              movePage(entry, group.name, { at: 'end', focus: !inPinned, reveal: !inPinned })
+            }}>
+            <Icon name="folder" size={14} /><span>{group.name}</span>
+          </button>) : <>
           {menu.kind === 'page' && <>
             <button type="button" role="menuitem" className={styles.pageMenuItem}
               onClick={() => { const { entry } = menu; closeMenu(true); openPage(entry, false) }}>
@@ -1134,6 +1159,10 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
           {menu.kind === 'page' && <button type="button" role="menuitem" className={styles.pageMenuItem}
             onClick={() => { const { entry, index } = menu; closeMenu(false); startEdit(entry, index !== undefined, 'title') }}>
             <Icon name="edit" size={14} /><span>Rename</span><kbd className={styles.pageMenuKey} aria-hidden="true">F2</kbd>
+          </button>}
+          {menu.kind === 'page' && !archivedDocs.has(menu.entry.slug) && !inArchivedGroup(menu.entry) && named.some((group) => group.name !== menu.entry.group) && <button type="button" role="menuitem" className={styles.pageMenuItem}
+            onClick={() => setMenu({ ...menu, picker: true })}>
+            <Icon name="folderInput" size={14} /><span>Move to group…</span>
           </button>}
           {menu.kind === 'page' && !archivedDocs.has(menu.entry.slug) && !inArchivedGroup(menu.entry) && <button type="button" role="menuitem" className={styles.pageMenuItem}
             onClick={() => { const { entry, index } = menu; closeMenu(false); startEdit(entry, index !== undefined, 'group') }}>
@@ -1158,6 +1187,10 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
             }}>
             <Icon name="pin" size={14} /><span>{pinnedSlugs.includes(menu.entry.slug) ? 'Unpin' : 'Pin to the top'}</span>
           </button>}
+          {menu.kind === 'group' && editable && <button type="button" role="menuitem" className={styles.pageMenuItem}
+            onClick={() => { const { name } = menu; closeMenu(false); renameGroup(name) }}>
+            <Icon name="edit" size={14} /><span>Rename group</span>
+          </button>}
           {menu.kind === 'group' && emptyGroups.some((group) => group.name === menu.name) ? <button type="button" role="menuitem" className={styles.pageMenuItem}
             onClick={() => { const { name } = menu; closeMenu(false); saveEmptyGroup(name, true) }}>
             <Icon name="trash" size={14} /><span>Delete group</span>
@@ -1169,6 +1202,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
             onClick={() => { const { entry } = menu; closeMenu(true); deletePage(entry) }}>
             <Icon name="trash" size={14} /><span>Delete</span>
           </button>}
+          </>}
         </div>,
         navRef.current?.closest('[role="dialog"]') || document.body)}
       <div className={styles.navigationFooter}>
