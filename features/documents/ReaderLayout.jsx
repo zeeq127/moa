@@ -9,7 +9,7 @@ import GlobalSearch, { SearchButton, useSearchShortcut } from '../search/GlobalS
 import DocumentNavigation, { sortOptions } from './DocumentNavigation.jsx'
 import DocumentOutline from './DocumentOutline.jsx'
 import ViewMenu from './ViewMenu.jsx'
-import { ShareButton } from './DocumentActions.jsx'
+import { InviteButton, ShareButton } from './DocumentActions.jsx'
 import { useReaderView } from './use-reader-view.js'
 import { dialogOverPage, useSidebarShortcut, useSidebarShortcutLabel } from './use-sidebar-shortcut.js'
 import styles from './reader.module.css'
@@ -187,7 +187,13 @@ export default function ReaderLayout({ slug, docSlug }) {
             onClick={() => { setChat((current) => current || { seed: null }); setChatOpen((current) => !current) }}>
             <Icon name="sparkles" size={16} /><span className={styles.aiLabel}>AI assistant</span>
           </Button>}
-          <ViewMenu view={view} onToggle={toggleView} />
+          <ViewMenu view={view} onToggle={toggleView}>
+            {owner && <>
+              <p className={styles.viewMenuLabel}>{project.title} · {project.docs.length} documents</p>
+              <InviteButton slug={project.slug} />
+              <a href="/" className={styles.viewMenuLink}><Icon name="settings" size={14} />Manage projects in the hub</a>
+            </>}
+          </ViewMenu>
         </div>
       </header>
       {error && <div className={styles.refreshError}><InlineAlert tone="warning" title="Could not refresh this document">

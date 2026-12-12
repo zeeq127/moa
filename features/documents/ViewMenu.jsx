@@ -12,7 +12,8 @@ const options = [
 ]
 
 // The page display menu: a switch per setting, kept for every document (see use-reader-view.js).
-export default function ViewMenu({ view, onToggle }) {
+// `children` go below the switches (the project's own actions, for an admin).
+export default function ViewMenu({ view, onToggle, children }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const triggerRef = useRef(null)
@@ -52,6 +53,7 @@ export default function ViewMenu({ view, onToggle }) {
         </span>
         <span className={styles.switch} aria-hidden="true"><span /></span>
       </button>)}
+      {children && <div className={styles.viewMenuExtra}>{children}</div>}
     </div>}
   </div>
 }

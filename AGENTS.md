@@ -34,7 +34,7 @@ npm run add-user -- <email> <name> <pw> admin   # add an account directly (users
   are double-guarded: middleware path blocking + route guards (`guardAdmin` in `lib/api.mjs`).
   `/api/projects`·`/api/doc`·`/api/watch` filter by the member's `projects`.
   (Note: `public/` media is reachable by any logged-in member who guesses the path.)
-- **Invites**: a project sidebar's "👥 Invite" (that project only) or hub ⚙ settings →
+- **Invites**: a project page's view menu (top right) → "Invite teammates" (that project only) or hub ⚙ settings →
   invite link (`/join/<token>`, 7 days, single-use) → invitee sets name/email/password.
   Per-member project access is editable in ⚙ settings.
   API: `GET /api/users` · `POST /api/users/invite {role?, projects?}` (`{remove: token}`

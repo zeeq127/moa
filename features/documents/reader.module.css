@@ -15,7 +15,7 @@
 .brandActions { display: flex; align-items: center; flex-shrink: 0; margin-right: calc(-1 * var(--space-3)); }
 .brandActions > button { color: var(--color-text-muted); }
 .brandLink { display: inline-flex; text-decoration: none; }
-.projectBlock { padding: var(--space-5) var(--space-5) var(--space-6); margin: 0 var(--space-2); border-bottom: 1px solid var(--color-border-subtle); }
+.projectBlock { padding: var(--space-2) var(--space-5) var(--space-3); margin: 0 var(--space-2); border-bottom: 1px solid var(--color-border-subtle); }
 .projectEyebrow { color: var(--color-text-muted); font-size: var(--font-size-xs); margin-bottom: var(--space-2); }
 .projectSelectWrap { position: relative; }
 .projectSelectWrap > svg { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--color-text-muted); }
@@ -23,14 +23,6 @@
 .projectSelect:hover { background: var(--color-surface-subtle); }
 .guestProjectTitle { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: var(--line-height-ui); }
 .projectMeta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-xs); margin-top: var(--space-1); }
-.projectMenu { margin-top: var(--space-4); }
-.projectMenu > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; cursor: pointer; list-style: none; color: var(--color-text-secondary); font-size: var(--font-size-xs); }
-.projectMenu > summary::-webkit-details-marker { display: none; }
-.projectMenu > summary > svg:last-child { margin-left: auto; }
-.projectMenu[open] > summary > svg:last-child { transform: rotate(180deg); }
-.projectMenuBody { padding: var(--space-3); margin-top: var(--space-1); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm); background: var(--color-surface-panel); }
-.projectMenuBody p { margin: var(--space-3) 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--color-text-muted); }
-.projectMenuBody a { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-secondary); text-decoration: none; }
 .documentNavigation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-3) var(--space-6); scrollbar-width: thin; scrollbar-color: var(--color-border-subtle) transparent; }
 .navigationHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-6) var(--space-6) 0; }
 .navigationLabel { flex-shrink: 0; white-space: nowrap; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); }
@@ -41,7 +33,7 @@
 .sortControl select { appearance: none; max-width: 100%; min-height: 32px; padding: var(--space-1) var(--space-6) var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); text-overflow: ellipsis; cursor: pointer; }
 .sortControl select:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .sortControl > svg { position: absolute; right: var(--space-2); pointer-events: none; color: var(--color-text-muted); }
-.documentLink { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; padding: var(--space-3); border-radius: var(--radius-sm); color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-sm); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; transition: color var(--duration-fast), background var(--duration-fast); }
+.documentLink { display: flex; align-items: flex-start; gap: var(--space-2); min-height: 30px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-sm); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; transition: color var(--duration-fast), background var(--duration-fast); }
 .documentLink > svg { margin-top: 3px; color: var(--color-text-muted); }
 .documentLink:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .currentDocument, .currentDocument:hover { background: var(--color-accent-subtle); color: var(--color-accent-text); font-weight: var(--font-weight-semibold); }
@@ -49,10 +41,10 @@
 /* A page row is its link and, for a signed-in reader, the pin at its end. A pinned page keeps the pin
    in view, as a line in the accent colour; on any other page it shows while the pointer or keyboard
    focus is on the row, and always on a touch screen, where nothing hovers. */
-.documentRow { position: relative; margin: var(--space-1) 0; }
+.documentRow { position: relative; margin: 1px 0; }
 .documentRow:is(:hover, .menuRow) > .documentLink:not(.currentDocument) { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .pinnableRow > .documentLink { padding-right: var(--space-10); }
-.documentLabel { min-width: 0; }
+.documentLabel { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .documentContext { display: block; overflow: hidden; color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: normal; line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; }
 .documentPin { position: absolute; top: 6px; right: 2px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-text-muted); cursor: pointer; }
 .documentPin:hover { color: var(--color-text-primary); }
@@ -85,10 +77,10 @@
 .dropInto { border-radius: var(--radius-sm); background: var(--color-accent-subtle); }
 .dropInto::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--color-accent-solid); border-radius: var(--radius-sm); pointer-events: none; }
 .documentGroup { position: relative; }
-.documentGroup + .documentGroup { margin-top: var(--space-4); }
+.documentGroup + .documentGroup { margin-top: var(--space-1); }
 /* A page outside any group that follows a group stands as far from it as the next group would, so it doesn't read as
    one of that group's pages. */
-.documentGroup:not(.pinnedGroup) + :is(.documentRow, .newGroup) { margin-top: var(--space-4); }
+.documentGroup:not(.pinnedGroup) + :is(.documentRow, .newGroup) { margin-top: var(--space-1); }
 /* The Archived group closes the list, under a line: the pages and whole groups an admin archived, for every reader,
    a page with the name of its own group beside it. Its groups open and close like any other. */
 .documentGroup.archivedGroup { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--color-border-subtle); }
@@ -104,7 +96,7 @@
 /* Among the pages of a group the line starts at their icons: in from the line that marks a place between the groups,
    which would take the page out of its group. */
 .groupItems > .dropBefore::before, .groupItems > .dropAfter::after { left: var(--space-3); }
-.groupToggle { display: flex; align-items: flex-start; width: 100%; min-height: 44px; gap: var(--space-2); padding: var(--space-3); border: 0; border-radius: var(--radius-sm); color: var(--color-text-secondary); background: transparent; font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 1.6; text-align: left; cursor: pointer; }
+.groupToggle { display: flex; align-items: flex-start; width: 100%; min-height: 30px; gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-sm); color: var(--color-text-secondary); background: transparent; font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 1.6; text-align: left; cursor: pointer; }
 .groupToggle:hover { background: var(--color-surface-subtle); }
 .groupCaret { margin-top: 2px; display: flex; transition: transform var(--duration-fast); }
 .groupExpanded { transform: rotate(90deg); }
@@ -165,6 +157,10 @@
 .viewMenuPanel { position: absolute; z-index: var(--z-menu); top: calc(100% + var(--space-2)); right: 0; width: min(18rem, calc(100vw - 2rem)); padding: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-surface-panel); box-shadow: var(--shadow-md); }
 .viewOption { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-text-primary); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); text-align: left; cursor: pointer; }
 .viewOption:hover { background: var(--color-surface-subtle); }
+.viewMenuExtra { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-1); border-top: 1px solid var(--color-border-subtle); }
+.viewMenuLabel { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.viewMenuLink { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--font-size-xs); color: var(--color-text-secondary); text-decoration: none; }
+.viewMenuLink:hover { color: var(--color-text-primary); }
 .viewOption > svg { color: var(--color-text-muted); }
 .viewOptionText { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .viewOptionText small { color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: normal; line-height: 1.4; }
@@ -207,7 +203,9 @@
 }
 @media (hover: none) {
   .pinnableRow > .documentLink { padding-right: var(--space-12); }
-  .documentPin { top: 0; right: 0; width: 44px; height: 44px; }
+  .documentPin { top: 0; right: 0; width: 44px; height: 100%; }
+  /* Rows stay big enough for a finger. */
+  .documentLink, .groupToggle { min-height: 36px; align-items: center; }
   /* A long press on an admin's page opens its menu, not the browser's link menu or a text selection. Phones zoom
      into a field under 16px. */
   .editableRow > .documentLink { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -257,7 +255,6 @@
   .documentMeta { margin-bottom: var(--space-4); }
   .documentFooter { margin-top: var(--space-16); }
   .refreshError { margin: var(--space-4) var(--space-5) 0; }
-  .projectMenu > summary { min-height: 44px; }
   .chatDrawer { width: 100vw; border-radius: 0; }
   .smallText :where(h1) { font-size: 1.5rem; }
   .smallText :where(h2) { font-size: 1.1875rem; }

@@ -5,7 +5,6 @@ import { createPortal, flushSync } from 'react-dom'
 import { Brand, Icon, IconButton, StatusBadge } from '../../components/ui/index.jsx'
 import { copyText } from '../../lib/client-store.js'
 import { openTab } from '../../lib/tabs.js'
-import { InviteButton } from './DocumentActions.jsx'
 import { SearchButton } from '../search/GlobalSearch.jsx'
 import styles from './reader.module.css'
 
@@ -999,7 +998,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
           className={`${styles.documentLink} ${entry.slug === doc?.slug ? styles.currentDocument : ''}`}
           aria-current={entry.slug === doc?.slug ? 'page' : undefined} onClick={followLink} {...pageHandlers(entry, inPinned, index, archived)}>
           <Icon name="file" size={16} />
-          <span className={styles.documentLabel}>{entry.title}{context && <>{' '}<small className={styles.documentContext} title={entry.group}>{entry.group}</small></>}</span>
+          <span className={styles.documentLabel} title={entry.title}>{entry.title}{context && <>{' '}<small className={styles.documentContext} title={entry.group}>{entry.group}</small></>}</span>
         </a>
         {authed && !archived && <button className={styles.documentPin} onClick={(event) => togglePin(event, entry, index)}
           aria-label={`${pinned ? 'Unpin' : 'Pin'} ${entry.title}`} title={pinned ? 'Unpin' : 'Pin to the top'}>
@@ -1041,7 +1040,7 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
         </div>
       </div>}
       <div className={styles.projectBlock}>
-        <div className={styles.projectEyebrow}>{authed ? 'Current project' : 'Shared document'}</div>
+        {!authed && <div className={styles.projectEyebrow}>Shared document</div>}
         {authed ? <div className={styles.projectSelectWrap}>
           <label className={styles.visuallyHidden} htmlFor={`${id}-project`}>Switch project</label>
           <select id={`${id}-project`} value={project.slug} className={styles.projectSelect}
@@ -1050,22 +1049,11 @@ export default function DocumentNavigation({ project, projects, doc, authed, own
           </select>
           <Icon name="chevronDown" size={16} />
         </div> : <div className={styles.guestProjectTitle}>{project.title}</div>}
-        <div className={styles.projectMeta}>
-          <span>{project.docs.length} documents</span>
-          {project.demo && <StatusBadge tone="neutral">Demo</StatusBadge>}
-        </div>
-        {owner && <details className={styles.projectMenu}>
-          <summary><Icon name="settings" size={14} />Manage project<Icon name="chevronDown" size={14} /></summary>
-          <div className={styles.projectMenuBody}>
-            <InviteButton slug={project.slug} />
-            <p>Invited team members can view this project.</p>
-            <a href="/">Manage projects in the hub<Icon name="openExternal" size={14} /></a>
-          </div>
-        </details>}
+        {project.demo && <div className={styles.projectMeta}><StatusBadge tone="neutral">Demo</StatusBadge></div>}
       </div>
       <div className={styles.navigationHead}>
         <span className={styles.navigationLabel}>Documents</span>
-        {editable && <button type="button" className={styles.newGroupButton} onClick={newGroup}><Icon name="folderPlus" size={14} /><span>New group</span></button>}
+        {editable && <button type="button" className={styles.newGroupButton} onClick={newGroup} aria-label="New group" title="New group"><Icon name="folderPlus" size={16} /></button>}
         {sortable && <div className={styles.sortControl}>
           <select aria-label="Sort pages in each group" value={sort} onChange={(event) => onSort?.(event.target.value)}>
             {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
